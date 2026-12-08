@@ -1,36 +1,48 @@
-import { 
-  Sun, Moon, Cloud, CloudRain, Snowflake, CloudLightning, 
-  CloudFog, Umbrella, CloudSun, CloudMoon, CloudDrizzle
+import {
+  Sun, Moon, Cloud, CloudRain, Snowflake, CloudLightning,
+  CloudFog, Umbrella, CloudSun, CloudMoon, CloudDrizzle, Wind
 } from "lucide-react";
 
 export const getWMOInfo = (code, isDay = 1) => {
   const isDayTime = isDay === 1;
-  
-  if (code === 0) return { label: "Açık", Icon: isDayTime ? Sun : Moon, color: isDayTime ? "text-yellow-400" : "text-blue-200" };
+
+  if (code === 0) return { label: "Açık", Icon: isDayTime ? Sun : Moon, color: isDayTime ? "text-amber-300" : "text-blue-200" };
   if (code === 1 || code === 2) return { label: "Parçalı Bulutlu", Icon: isDayTime ? CloudSun : CloudMoon, color: "text-slate-100" };
   if (code === 3) return { label: "Çok Bulutlu", Icon: Cloud, color: "text-slate-200" };
-  if (code === 45 || code === 48) return { label: "Sisli", Icon: CloudFog, color: "text-slate-300" };
-  if (code >= 51 && code <= 57) return { label: "Çiseleyen Yağmur", Icon: CloudDrizzle, color: "text-sky-300" };
-  if (code >= 61 && code <= 67) return { label: "Sağanak Yağış", Icon: CloudRain, color: "text-blue-400" };
+  if (code === 45 || code === 48) return { label: "Sisli", Icon: CloudFog, color: "text-slate-200" };
+  if (code >= 51 && code <= 57) return { label: "Çiseleyen Yağmur", Icon: CloudDrizzle, color: "text-sky-200" };
+  if (code >= 61 && code <= 67) return { label: "Sağanak Yağış", Icon: CloudRain, color: "text-sky-300" };
   if (code >= 71 && code <= 77) return { label: "Karlı", Icon: Snowflake, color: "text-white" };
-  if (code >= 80 && code <= 82) return { label: "Sürekli Yağmur", Icon: CloudRain, color: "text-blue-400" };
+  if (code >= 80 && code <= 82) return { label: "Sürekli Yağmur", Icon: CloudRain, color: "text-sky-300" };
   if (code >= 85 && code <= 86) return { label: "Kar Sağanağı", Icon: Snowflake, color: "text-slate-100" };
-  if (code >= 95 && code <= 99) return { label: "Fırtına", Icon: CloudLightning, color: "text-purple-300" };
-  
+  if (code >= 95 && code <= 99) return { label: "Fırtına", Icon: CloudLightning, color: "text-amber-300" };
+
   return { label: "Bilinmeyen", Icon: Cloud, color: "text-slate-200" };
 };
 
 export const getDynamicBackground = (code, isDay) => {
   if (isDay === 0) {
-    if (code === 0 || code === 1) return "bg-gradient-to-br from-slate-900 via-indigo-950 to-black"; 
-    if (code >= 51 && code <= 82) return "bg-gradient-to-br from-slate-900 via-slate-800 to-black"; 
-    return "bg-gradient-to-br from-slate-800 via-slate-900 to-black"; 
+    if (code === 0 || code === 1) {
+      return { bgClass: "bg-gradient-to-br from-indigo-900 via-slate-900 to-slate-950", themeColor: "#312e81" };
+    }
+    if (code >= 51 && code <= 82) {
+      return { bgClass: "bg-gradient-to-br from-slate-800 via-slate-900 to-indigo-950", themeColor: "#1e293b" };
+    }
+    return { bgClass: "bg-gradient-to-br from-slate-700 via-slate-800 to-slate-900", themeColor: "#334155" };
   } else {
-    if (code === 0 || code === 1) return "bg-gradient-to-br from-blue-700 via-blue-800 to-slate-900"; 
-    if (code === 2 || code === 3) return "bg-gradient-to-br from-slate-600 via-slate-700 to-slate-800"; 
-    if (code >= 51 && code <= 82) return "bg-gradient-to-br from-slate-700 via-slate-800 to-gray-900"; 
-    if (code >= 71 && code <= 77) return "bg-gradient-to-br from-slate-500 via-slate-400 to-slate-600"; 
-    return "bg-gradient-to-br from-blue-800 via-indigo-900 to-slate-900"; 
+    if (code === 0 || code === 1) {
+      return { bgClass: "bg-gradient-to-br from-sky-500 via-blue-600 to-indigo-600", themeColor: "#0284c7" };
+    }
+    if (code === 2 || code === 3) {
+      return { bgClass: "bg-gradient-to-br from-slate-500 via-blue-600 to-slate-700", themeColor: "#64748b" };
+    }
+    if (code >= 51 && code <= 82) {
+      return { bgClass: "bg-gradient-to-br from-slate-600 via-slate-700 to-blue-800", themeColor: "#475569" };
+    }
+    if (code >= 71 && code <= 77) {
+      return { bgClass: "bg-gradient-to-br from-sky-400 via-slate-500 to-slate-600", themeColor: "#38bdf8" };
+    }
+    return { bgClass: "bg-gradient-to-br from-blue-600 via-indigo-600 to-slate-800", themeColor: "#2563eb" };
   }
 };
 
@@ -38,8 +50,12 @@ export const getWeatherDetails = (current, daily) => {
   if (!current || !daily) return null;
 
   const currentTemp = Math.round(current.temperature_2m);
+  const feelsLike = Math.round(current.apparent_temperature ?? current.temperature_2m);
+  const windSpeed = Math.round(current.wind_speed_10m ?? 0);
+  const rainProb = daily.precipitation_probability_max?.[7] ?? 0;
+
   const wmoInfo = getWMOInfo(current.weather_code, current.is_day);
-  const bgStyle = getDynamicBackground(current.weather_code, current.is_day);
+  const bgData = getDynamicBackground(current.weather_code, current.is_day);
 
   const yesterdayMin = Math.round(daily.temperature_2m_min[6]);
   const yesterdayMax = Math.round(daily.temperature_2m_max[6]);
@@ -52,38 +68,88 @@ export const getWeatherDetails = (current, daily) => {
     if (diff < 0) return `${Math.abs(diff)}° daha serin`;
     return "hemen hemen aynı";
   };
-  
-  // METİNLER İKİYE BÖLÜNDÜ
+
   const comparisonText = `Düne göre ${formatDiff(diffYesterday)}`;
   const comparisonDetail = `(dün ${yesterdayMin}–${yesterdayMax}°)`;
 
+  // Eski samimi tonu koruyan, hissedilen sıcaklık, rüzgar ve yağışla tutarlı tavsiyeler
   let advice = "";
   let AdviceIcon = Sun;
-  const isRaining = current.weather_code >= 51 && current.weather_code <= 82;
-  const isSnowing = (current.weather_code >= 71 && current.weather_code <= 77) || (current.weather_code >= 85 && current.weather_code <= 86);
 
-  if (currentTemp < 10) {
-    if (isRaining) { advice = "Hava soğuk ve yağışlı. Kalın bir kaban giyin ve şemsiyenizi unutmayın."; AdviceIcon = Umbrella; }
-    else if (isSnowing) { advice = "Dondurucu soğuk ve kar var. Atkı, bere ve eldiven kombini şart."; AdviceIcon = Snowflake; }
-    else { advice = "Hava oldukça serin. Dışarı çıkarken kabanınızı yanınıza almayı ihmal etmeyin."; AdviceIcon = Cloud; }
-  } else if (currentTemp >= 10 && currentTemp < 20) {
-    if (isRaining) { advice = "Ilık ama yağmurlu. İnce bir ceket ve yağmurluk yeterli olacaktır."; AdviceIcon = Umbrella; }
-    else { advice = "Tam kararında bir hava. İnce bir kazak veya ceket yürüyüş için ideal."; AdviceIcon = CloudSun; }
+  const code = current.weather_code;
+  const isStorm = code >= 95 && code <= 99;
+  const isSnowing = (code >= 71 && code <= 77) || (code >= 85 && code <= 86);
+  const isRaining = (code >= 51 && code <= 67) || (code >= 80 && code <= 82);
+  const isRainLikely = !isRaining && !isSnowing && rainProb >= 50;
+  const isWindy = windSpeed >= 25;
+
+  if (isStorm) {
+    advice = "Dışarıda fırtına var. Mümkünse kapalı alanlarda kalın, çıkacaksanız tedbirli giyinin.";
+    AdviceIcon = CloudLightning;
+  } else if (isSnowing) {
+    advice = "Dondurucu soğuk ve kar var. Atkı, bere ve eldiven kombini şart.";
+    AdviceIcon = Snowflake;
+  } else if (isRaining) {
+    AdviceIcon = Umbrella;
+    if (feelsLike < 10) {
+      advice = "Hava soğuk ve yağışlı. Kalın bir kaban giyin ve şemsiyenizi unutmayın.";
+    } else if (feelsLike < 20) {
+      advice = "Ilık ama yağmurlu. İnce bir ceket ve yağmurluk yeterli olacaktır.";
+    } else {
+      advice = "Hava sıcak ama yaz yağmuru var. Rahat kıyafetler seçin, şemsiyenizi alın.";
+    }
+  } else if (feelsLike < 5) {
+    AdviceIcon = isWindy ? Wind : Snowflake;
+    advice = isWindy
+      ? "Hava oldukça soğuk ve rüzgarlı. Kalın kaban, atkı ve berenizi unutmayın."
+      : "Hava epey soğuk. Sıcak tutan kalın bir kaban giymeyi ihmal etmeyin.";
+  } else if (feelsLike < 12) {
+    AdviceIcon = isRainLikely ? Umbrella : (isWindy ? Wind : Cloud);
+    if (isRainLikely) {
+      advice = "Hava serin ve yağış ihtimali var. Kabanınızı giyin, şemsiyenizi yanınıza alın.";
+    } else if (isWindy) {
+      advice = "Hava serin ve rüzgarlı. Rüzgar kesen bir mont veya kaban iyi olacaktır.";
+    } else {
+      advice = "Hava oldukça serin. Dışarı çıkarken kabanınızı yanınıza almayı ihmal etmeyin.";
+    }
+  } else if (feelsLike < 20) {
+    AdviceIcon = isRainLikely ? Umbrella : (isWindy ? Wind : CloudSun);
+    if (isRainLikely) {
+      advice = "Hava ılık ama gün içinde yağmur geçebilir. İnce bir ceket ve şemsiye yeterli olacaktır.";
+    } else if (isWindy) {
+      advice = "Hava ılık ama biraz rüzgarlı. İnce bir ceket veya rüzgarlık rahat ettirir.";
+    } else {
+      advice = "Tam kararında bir hava. İnce bir kazak veya ceket yürüyüş için ideal.";
+    }
+  } else if (feelsLike < 27) {
+    AdviceIcon = isRainLikely ? Umbrella : Sun;
+    advice = isRainLikely
+      ? "Hava güzel ama kısa süreli yağış olabilir. Rahat giyinin, şemsiyenizi yanınızda bulundurun."
+      : "Harika bir hava! Rahat kıyafetler seçin ve dışarının tadını çıkarın.";
   } else {
-    if (isRaining) { advice = "Hava sıcak ama yaz yağmuru var. Rahat kıyafetler seçin, şemsiyenizi alın."; AdviceIcon = Umbrella; }
-    else { advice = "Harika bir hava! Güneş gözlüğünüzü alın ve dışarının tadını çıkarın."; AdviceIcon = Sun; }
+    AdviceIcon = Sun;
+    advice = "Hava oldukça sıcak. İnce giyinin, güneş gözlüğünüzü ve suyunuzu unutmayın.";
   }
 
-  return { 
-    condition: wmoInfo.label, Icon: wmoInfo.Icon, iconColor: wmoInfo.color, 
-    advice, AdviceIcon, comparisonText, comparisonDetail, bgStyle, todayMin, todayMax
+  return {
+    condition: wmoInfo.label,
+    Icon: wmoInfo.Icon,
+    iconColor: wmoInfo.color,
+    advice,
+    AdviceIcon,
+    comparisonText,
+    comparisonDetail,
+    bgStyle: bgData.bgClass,
+    themeColor: bgData.themeColor,
+    todayMin,
+    todayMax
   };
 };
 
 export const getDayName = (dateString, isToday) => {
   if (isToday) return "Bugün";
   const date = new Date(dateString);
-  return date.toLocaleDateString('tr-TR', { weekday: 'long' });
+  return date.toLocaleDateString("tr-TR", { weekday: "long" });
 };
 
 export const getHourlySummary = (nextHours) => {
